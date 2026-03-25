@@ -210,6 +210,11 @@ public class SecuritiesPerformanceView extends AbstractFinanceView implements Re
 
             return Money.of(value.getCurrencyCode(), amount);
         }
+
+        public double computeIRR(CurrencyConverter converter)
+        {
+            return LazySecurityPerformanceRecord.calculateIRR(converter, records);
+        }
     }
 
     /**
@@ -1524,7 +1529,9 @@ public class SecuritiesPerformanceView extends AbstractFinanceView implements Re
         column.setGroupLabel(Messages.GroupLabelPerformance);
         column.setMenuLabel(Messages.ColumnIRR_MenuLabel);
         column.setLabelProvider(new RowElementLabelProvider(new NumberColorLabelProvider<>(Values.Percent2,
-                        r -> ((LazySecurityPerformanceRecord) r).getIrr())));
+                        r -> ((LazySecurityPerformanceRecord) r).getIrr()),
+                        aggregate -> Values.Percent2.format(aggregate.computeIRR(
+                                        new CurrencyConverterImpl(factory, getClient().getBaseCurrency())))));
         column.setSorter(ColumnViewerSorter.create(e -> ((LazySecurityPerformanceRecord) e).getIrr()));
         recordColumns.addColumn(column);
 
@@ -2109,7 +2116,9 @@ public class SecuritiesPerformanceView extends AbstractFinanceView implements Re
         column.setOptions(new ClientFilterColumnOptions(Messages.ColumnIRR + suffix,
                         new ClientFilterMenu(getClient(), getPreferenceStore())));
         column.setGroupLabel(Messages.LabelClientFilterMenu);
-        column.setLabelProvider(new RowElementOptionLabelProvider(r -> Values.Percent2.format(r.getIrr())));
+        column.setLabelProvider(new RowElementOptionLabelProvider(r -> Values.Percent2.format(r.getIrr()),
+                        aggregate -> Values.Percent2.format(aggregate.computeIRR(
+                                        new CurrencyConverterImpl(factory, getClient().getBaseCurrency())))));
         column.setSorter(ColumnViewerSorter.createWithOption((element, option) -> {
             var dataRecord = model.getRecord(((LazySecurityPerformanceRecord) element).getSecurity(),
                             (ClientFilterMenu.Item) option);

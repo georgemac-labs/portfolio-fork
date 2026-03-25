@@ -1,6 +1,7 @@
 package name.abuchen.portfolio.snapshot.security;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -97,5 +98,33 @@ import name.abuchen.portfolio.money.Values;
             return Double.NaN;
 
         return IRR.calculate(dates, values);
+    }
+
+    /**
+     * Returns true if the position is borrower-type: on average the investor
+     * was sitting on received cash rather than having deployed capital. Such
+     * positions (e.g. written options) produce IRR values with inverted
+     * semantics and should be excluded from aggregate IRR calculations.
+     */
+    public boolean isBorrowerType()
+    {
+        if (dates.size() < 2)
+            return false;
+
+        double cumulative = 0;
+        double weightedSum = 0;
+
+        for (int i = 0; i < values.size(); i++)
+        {
+            cumulative += values.get(i);
+
+            if (i + 1 < dates.size())
+            {
+                long days = ChronoUnit.DAYS.between(dates.get(i), dates.get(i + 1));
+                weightedSum += cumulative * days;
+            }
+        }
+
+        return weightedSum > 0;
     }
 }

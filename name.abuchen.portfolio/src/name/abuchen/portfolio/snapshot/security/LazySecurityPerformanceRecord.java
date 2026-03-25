@@ -3,6 +3,7 @@ package name.abuchen.portfolio.snapshot.security;
 import java.lang.ref.WeakReference;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -211,6 +212,31 @@ public final class LazySecurityPerformanceRecord extends BaseSecurityPerformance
                     Interval interval)
     {
         super(client, security, converter, interval);
+    }
+
+    public static double calculateIRR(CurrencyConverter converter, List<LazySecurityPerformanceRecord> records)
+    {
+        var allLineItems = new ArrayList<CalculationLineItem>();
+
+        for (var record : records)
+        {
+            var check = new IRRCalculation();
+            check.setTermCurrency(converter.getTermCurrency());
+            check.visitAll(converter, record.getLineItems());
+
+            if (!check.isBorrowerType())
+                allLineItems.addAll(record.getLineItems());
+        }
+
+        if (allLineItems.isEmpty())
+            return Double.NaN;
+
+        allLineItems.sort(new CalculationLineItemComparator());
+
+        var calc = new IRRCalculation();
+        calc.setTermCurrency(converter.getTermCurrency());
+        calc.visitAll(converter, allLineItems);
+        return calc.getIRR();
     }
 
     public Double getIrr()
