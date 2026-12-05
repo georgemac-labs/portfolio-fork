@@ -1,3 +1,11 @@
+> [!WARNING]
+> **Branch `feature/taxonomy-grouping-overhaul` – resolve before opening a PR, then delete this note.**
+>
+> Upstream added collapsible categories to the statement of assets (2af142cdd): a ▸/▾ fold icon on each category row. On rebase, this view took upstream's name column and folding as-is. The branch's nested classifications remain, and collapsing a category folds everything below it. What remains to decide:
+>
+> - **Statement of assets has lost its indentation.** `IndentedOwnerDrawLabelProvider` draws the image itself, but upstream finds the fold-icon click via the native `item.getImageBounds`. Nesting levels are currently not visible.
+> - **The views no longer match.** Trades and securities performance use the indent and ⤷ prefix with no folding. Statement of assets folds with no indent or ⤷. Pick one approach for all three, presumably based on upstream's folding.
+
 # About
 
 [Portfolio Performance](https://www.portfolio-performance.info): Track and evaluate the performance of your investment portfolio across stocks, cryptocurrencies, and other assets.
